@@ -1,0 +1,19 @@
+<!-- templates/import-form.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Nhập giao dịch</title>
+</head>
+<body>
+<h2>📤 Nhập CSV Giao Dịch</h2>
+
+<form method="post" enctype="multipart/form-data" th:action="@{/transactions/import}">
+    <input type="file" name="file" accept=".csv" required/>
+    <button type="submit">Tải lên</button>
+</form>
+
+<p>
+    <a href="/transactions">⬅️ Quay lại danh sách</a>
+</p>
+</body>
+</html>

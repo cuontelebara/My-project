@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale}">
+
+<head>
+    <meta charset="UTF-8" />
+    <title th:text="#{home.title}">Ngân Sách Thông Minh</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @keyframes ticker {
+          from { transform: translateX(100%); }
+          to   { transform: translateX(-100%); }
+        }
+        .ticker-track {
+          display: inline-flex;
+          animation: ticker 30s linear infinite;
+        }
+    </style>
+</head>
+
+<body
+        class="bg-gradient-to-br from-blue-400 to-sky-300 min-h-screen font-sans text-black
+         dark:bg-gray-900 dark:text-white dark:text-white pb-24"
+>
+
+
+
+<!-- ✅ NAVBAR -->
+<header class="mx-auto mt-4 mb-6 w-full max-w-[1400px] bg-white/30 backdrop-blur-md text-black shadow-md rounded-xl px-6 py-3 flex justify-between items-center">
+    <nav class="space-x-6 font-medium text-sm">
+
+        <a href="/" class="hover:underline" th:text="#{home.dashboard}">Trang chủ</a>
+        <a href="/transactions" class="hover:underline" th:text="#{home.transactionList}">Danh sách giao dịch</a>
+        <a href="/transactions/add" class="hover:underline" th:text="#{home.transactionAdd}">Thêm giao dịch</a>
+        <a href="/transactions/export" class="hover:underline" th:text="#{home.exportCsv}">Xuất CSV</a>
+    </nav>
+
+
+    <div class="flex items-center gap-4 text-sm">
+        <div class="flex items-center gap-2">
+            <a href="?lang=vi" class="flex items-center gap-1 hover:underline">
+                <img src="/images/vn-flag.png" class="w-5 h-3 rounded-sm" />
+                <span th:text="#{language.vietnamese}">Tiếng Việt</span>
+            </a>
+            <a href="?lang=en" class="flex items-center gap-1 hover:underline">
+                <img src="/images/uk-flag.png" class="w-5 h-3 rounded-sm" />
+                <span th:text="#{language.english}">Tiếng Anh</span>
+            </a>
+        </div>
+
+        <a href="/logout"
+        <a th:href="@{/logout}" th:text="#{home.logout}"
+           class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded">Đăng xuất</a>
+        <button id="toggle-dark" class="text-sm px-3 py-1 rounded bg-gray-800 text-white hover:bg-black">
+            🌙 Dark Mode
+        </button>
+    </div>
+</header>
+
+<!-- ✅ TIÊU ĐỀ -->
+<section class="text-center py-6">
+    <h1
+            class="text-4xl font-bold text-white drop-shadow"
+            th:text="#{home.title}">
+    </h1>
+</section>
+
+<!-- ✅ 3 THẺ THỐNG KÊ -->
+<section class="flex justify-center gap-6 px-4 flex-wrap">
+    <div class="bg-white/30 backdrop-blur-md p-4 rounded-xl text-white w-64 flex items-center gap-4 shadow">
+        <img src="/images/spend.png" class="w-10 h-10" />
+        <div>
+            <p class="text-sm" th:text="#{home.totalExpense}">Tổng chi tiêu</p>
+            <p class="text-lg font-bold" th:text="${expenseFormatted + ' đ'}">0 đ</p>
+        </div>
+    </div>
+    <div class="bg-white/30 backdrop-blur-md p-4 rounded-xl text-white w-64 flex items-center gap-4 shadow">
+        <img src="/images/income.png" class="w-10 h-10" />
+        <div>
+            <p class="text-sm" th:text="#{home.totalIncome}">Tổng thu nhập</p>
+            <p class="text-lg font-bold" th:text="${incomeFormatted + ' đ'}">0 đ</p>
+        </div>
+    </div>
+    <div class="bg-white/30 backdrop-blur-md p-4 rounded-xl text-white w-64 flex items-center gap-4 shadow">
+        <img src="/images/balance.png" class="w-10 h-10" />
+        <div>
+            <p class="text-sm" th:text="#{home.balance}">Số dư hiện tại</p>
+            <p class="text-lg font-bold" th:text="${balanceFormatted + ' đ'}">0 đ</p>
+        </div>
+    </div>
+</section>
+
+<!-- ✅ BIỂU ĐỒ -->
+<section class="flex justify-center mt-10 px-4">
+    <div class="relative w-full max-w-5xl">
+        <img src="/images/laptop.png" class="w-full" alt="Laptop Display" />
+        <div class="absolute top-[16%] left-[12%] w-[75%] h-[65%] flex gap-4 px-4">
+            <div class="bg-white rounded-xl shadow p-6 w-[400px]">
+                <p class="font-bold text-lg text-gray-700 mb-3" th:text="#{home.chartTitle}">Biểu đồ dòng tiền</p>
+                <canvas id="lineChart"></canvas>
+            </div>
+            <div class="bg-white rounded-xl shadow p-6 w-[300px]">
+                <canvas id="donutChart"></canvas>
+                <div class="text-xs text-gray-600 mt-2">
+                    <div>💰 <span th:text="#{home.chartIncome}">Thu Nhập</span>: <span id="approvedPercent">--%</span> (<span id="incomeDisplay">0</span> đ)</div>
+                    <div>💸 <span th:text="#{home.chartExpense}">Chi Tiêu</span>: <span id="pendingPercent">--%</span> (<span id="expenseDisplay">0</span> đ)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ✅ IMPORT CSV (Ngắn lại & căn giữa) -->
+<section class="mt-10 px-4 text-black text-sm max-w-4xl mx-auto">
+
+    <div class="flex items-center gap-2 mb-2">
+        <img src="/images/upload.png" class="w-5 h-5" />
+        <span th:text="#{home.importLabel}">Nhập giao dịch từ CSV:</span>
+    </div>
+    <form method="post" action="/transactions/import" enctype="multipart/form-data" class="flex gap-2 max-w-3xl mx-auto">
+        <input type="file" name="file" required class="bg-white p-2 rounded border w-full" />
+        <button type="submit" class="bg-blue-500 text-white px-4 rounded hover:bg-blue-600" th:text="#{home.uploadBtn}">Tải lên</button>
+    </form>
+</section>
+
+<!-- ✅ EXPORT -->
+<div class="mt-6 text-center">
+    <a href="/transactions/export"
+       class="bg-blue-600 text-white px-6 py-2 rounded-full hover:bg-blue-700"
+       th:text="#{home.downloadBtn}">Tải xuống dữ liệu CSV</a>
+</div>
+
+<!-- ✅ CÁC NÚT CHỨC NĂNG -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8 max-w-4xl mx-auto px-4 text-black font-semibold">
+    <a href="/transactions/add" class="bg-white border-2 border-blue-500 rounded-xl p-4 flex items-center gap-3 hover:bg-blue-50">
+        <img src="/images/add.png" class="w-6 h-6" />
+        <span th:text="#{home.newTransaction}">Thêm giao dịch mới</span>
+    </a>
+    <a href="/transactions" class="bg-white border-2 border-blue-500 rounded-xl p-4 flex items-center gap-3 hover:bg-blue-50">
+        <img src="/images/list.png" class="w-6 h-6" />
+        <span th:text="#{home.viewList}">Xem danh sách</span>
+    </a>
+    <a href="/transactions/export" class="bg-white border-2 border-blue-500 rounded-xl p-4 flex items-center gap-3 hover:bg-blue-50">
+        <img src="/images/csv.png" class="w-6 h-6" />
+        <span th:text="#{home.export}">Xuất CSV</span>
+    </a>
+</div>
+<div class="fixed bottom-0 left-0 w-full h-16 bg-white/20 dark:bg-gray-800 overflow-hidden">
+    <div class="ticker-track whitespace-nowrap py-4">
+        <!-- Mã ISO 2 ký tự (lowercase) + svg từ jsDelivr -->
+        <img src="https://cdn.jsdelivr.net/npm/flag-icons@6.6.6/flags/4x3/vn.svg"
+             class="inline-block w-8 h-8 mx-4" alt="VN" />
+        <img src="https://cdn.jsdelivr.net/npm/flag-icons@6.6.6/flags/4x3/us.svg"
+             class="inline-block w-8 h-8 mx-4" alt="USD" />
+        <img src="https://cdn.jsdelivr.net/npm/flag-icons@6.6.6/flags/4x3/eu.svg"
+             class="inline-block w-8 h-8 mx-4" alt="EUR" />
+        <img src="https://cdn.jsdelivr.net/npm/flag-icons@6.6.6/flags/4x3/jp.svg"
+             class="inline-block w-8 h-8 mx-4" alt="JPY" />
+        <img src="https://cdn.jsdelivr.net/npm/flag-icons@6.6.6/flags/4x3/gb.svg"
+             class="inline-block w-8 h-8 mx-4" alt="GBP" />
+        <img src="https://cdn.jsdelivr.net/npm/flag-icons@6.6.6/flags/4x3/au.svg"
+             class="inline-block w-8 h-8 mx-4" alt="AUD" />
+        <!-- Nhân bản để loop mượt -->
+        <img src="https://cdn.jsdelivr.net/npm/flag-icons@6.6.6/flags/4x3/us.svg"
+             class="inline-block w-8 h-8 mx-4" alt="USD" />
+        <img src="https://cdn.jsdelivr.net/npm/flag-icons@6.6.6/flags/4x3/eu.svg"
+             class="inline-block w-8 h-8 mx-4" alt="EUR" />
+        <img src="https://cdn.jsdelivr.net/npm/flag-icons@6.6.6/flags/4x3/jp.svg"
+             class="inline-block w-8 h-8 mx-4" alt="JPY" />
+        <img src="https://cdn.jsdelivr.net/npm/flag-icons@6.6.6/flags/4x3/gb.svg"
+             class="inline-block w-8 h-8 mx-4" alt="GBP" />
+        <img src="https://cdn.jsdelivr.net/npm/flag-icons@6.6.6/flags/4x3/au.svg"
+             class="inline-block w-8 h-8 mx-4" alt="AUD" />
+    </div>
+</div>
+
+
+<!-- ✅ SCRIPT BIỂU ĐỒ -->
+<script th:inline="javascript">
+    const income = [[${income}]];
+    const expense = [[${expense}]];
+    const monthlyData = [[${monthlyData}]];
+
+    const total = income + expense;
+    const approvedPercent = total === 0 ? 0 : Math.round((income / total) * 100);
+    const pendingPercent = total === 0 ? 0 : 100 - approvedPercent;
+
+    const formatMoney = (amount) => amount.toLocaleString("vi-VN");
+
+    document.getElementById("approvedPercent").innerText = approvedPercent + "%";
+    document.getElementById("pendingPercent").innerText = pendingPercent + "%";
+    document.getElementById("incomeDisplay").innerText = formatMoney(income);
+    document.getElementById("expenseDisplay").innerText = formatMoney(expense);
+
+    new Chart(document.getElementById('lineChart'), {
+        type: 'line',
+        data: {
+            labels: Object.keys(monthlyData),
+            datasets: [{
+                label: [[#{home.chartIncome}]],
+                data: Object.values(monthlyData),
+                borderColor: '#3b82f6',
+                fill: false,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    new Chart(document.getElementById('donutChart'), {
+        type: 'doughnut',
+        data: {
+            labels: [
+                [[#{home.chartIncome}]],
+                [[#{home.chartExpense}]]
+            ],
+            datasets: [{
+                data: [income, expense],
+                backgroundColor: ['#3b82f6', '#60a5fa'],
+                borderWidth: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '70%',
+            plugins: { legend: { display: false } }
+        }
+    });
+<!--    xu  ly mau -->
+    const toggle = document.getElementById('toggle-dark');
+    toggle.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        localStorage.setItem('dark-mode', document.documentElement.classList.contains('dark'));
+    });
+
+    // Khôi phục dark mode nếu có
+    if (localStorage.getItem('dark-mode') === 'true') {
+        document.documentElement.classList.add('dark');
+    }
+</script>
+
+</body>
+</html>

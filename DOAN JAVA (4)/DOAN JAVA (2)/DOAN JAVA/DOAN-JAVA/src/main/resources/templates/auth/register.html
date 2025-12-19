@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Đăng Ký</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Blob animation */
+    @keyframes blob {
+      0%,100% { border-radius: 42% 58% 66% 34%/55% 44% 56% 45%; }
+      33%     { border-radius: 58% 42% 30% 70%/30% 60% 40% 70%; }
+      66%     { border-radius: 26% 74% 58% 42%/43% 28% 72% 57%; }
+    }
+    .animate-blob {
+      animation: blob 8s infinite;
+    }
+    .animation-delay-2000 {
+      animation-delay: 2s;
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-[#68B1FB] to-[#0066CC] overflow-hidden relative">
+
+<!-- Decorative blobs -->
+<div class="absolute -top-20 -left-20 w-80 h-80 bg-[#68B1FB] opacity-30 mix-blend-multiply filter blur-2xl animate-blob animation-delay-2000"></div>
+<div class="absolute -bottom-20 -right-20 w-80 h-80 bg-[#0066CC] opacity-30 mix-blend-multiply filter blur-2xl animate-blob"></div>
+
+<div class="relative flex items-center justify-center h-screen px-4">
+  <div class="backdrop-blur-xl bg-white/20 rounded-3xl p-10 w-full max-w-md text-white shadow-lg
+                transform transition-transform duration-500 hover:scale-105">
+
+    <h2 class="text-4xl font-extrabold mb-4 text-center drop-shadow-md">
+      Tạo Tài Khoản
+    </h2>
+    <p class="text-center text-sm mb-6 opacity-80">
+      Đăng ký để trải nghiệm quản lý chi tiêu thông minh
+    </p>
+
+    <form method="post" class="space-y-4">
+      <div class="relative">
+        <input
+                type="text" name="name" placeholder="Họ và tên" required
+                class="w-full p-4 bg-white/30 placeholder-white rounded-lg
+                   focus:outline-none focus:ring-2 focus:ring-[#68B1FB] transition pr-12"
+        />
+        <svg xmlns="http://www.w3.org/2000/svg"
+             class="w-6 h-6 absolute right-4 top-1/2 transform -translate-y-1/2 text-white/70"
+             fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M5.121 17.804A12.073 12.073 0 0112 15c2.8 0 5.386.91 7.879 2.804M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </div>
+
+      <div class="relative">
+        <input
+                type="email" name="email" placeholder="Email" required
+                class="w-full p-4 bg-white/30 placeholder-white rounded-lg
+                   focus:outline-none focus:ring-2 focus:ring-[#68B1FB] transition pr-12"
+        />
+        <svg xmlns="http://www.w3.org/2000/svg"
+             class="w-6 h-6 absolute right-4 top-1/2 transform -translate-y-1/2 text-white/70"
+             fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M16 12H8m0 0l4-4m-4 4l4 4" />
+        </svg>
+      </div>
+
+      <div class="relative">
+        <input
+                type="password" name="password" placeholder="Mật khẩu" required
+                class="w-full p-4 bg-white/30 placeholder-white rounded-lg
+                   focus:outline-none focus:ring-2 focus:ring-[#68B1FB] transition pr-12"
+        />
+        <svg xmlns="http://www.w3.org/2000/svg"
+             class="w-6 h-6 absolute right-4 top-1/2 transform -translate-y-1/2 text-white/70"
+             fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 11c0 .828-.448 1.555-1.152 1.908M12 11c0-.828.448-1.555 1.152-1.908M12 11v2m0 4h.01" />
+        </svg>
+      </div>
+
+      <button
+              type="submit"
+              class="w-full py-3 bg-[#68B1FB] hover:bg-[#57a4e6] rounded-lg
+                 font-medium uppercase drop-shadow-lg transition"
+      >
+        Đăng Ký
+      </button>
+    </form>
+
+    <div class="mt-6 text-center text-sm opacity-80">
+      <a href="/login" class="underline hover:text-white transition">
+        ← Đã có tài khoản? Đăng nhập
+      </a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

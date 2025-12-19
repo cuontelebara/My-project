@@ -1,0 +1,10 @@
+{
+  "user1@gmail.com": {
+    "monthlyLimit": 5000000,
+    "salaryReminderDay": 1
+  },
+  "user2@gmail.com": {
+    "monthlyLimit": 8000000,
+    "salaryReminderDay": 3
+  }
+}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Cài Đặt Người Dùng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-tr from-blue-100 via-pink-100 to-purple-100 min-h-screen flex items-center justify-center p-6 text-gray-800">
+
+<div class="bg-white/70 backdrop-blur-lg rounded-3xl shadow-xl p-10 w-full max-w-xl">
+    <h1 class="text-3xl font-bold text-center mb-8 tracking-wide text-gray-900">⚙️ Cài Đặt Cá Nhân</h1>
+
+    <form th:action="@{/settings}" method="post" th:object="${setting}" class="space-y-6">
+        <!-- Giới hạn chi tiêu -->
+        <div>
+            <label class="block mb-1 font-medium">💸 Giới hạn chi tiêu tháng (VND)</label>
+            <input type="number" th:field="*{monthlyLimit}" placeholder="VD: 5000000" min="1000"
+                   class="w-full px-5 py-3 rounded-xl bg-white border border-gray-300 placeholder-gray-400 text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-300" required />
+        </div>
+
+        <!-- Ngày nhắc nhập lương -->
+        <div>
+            <label class="block mb-1 font-medium">📅 Ngày nhắc nhập lương hàng tháng</label>
+            <input type="number" th:field="*{salaryReminderDay}" placeholder="VD: 1"
+                   min="1" max="28"
+                   class="w-full px-5 py-3 rounded-xl bg-white border border-gray-300 placeholder-gray-400 text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-300" required />
+        </div>
+
+        <!-- Nút thao tác -->
+        <div class="flex justify-between items-center pt-4">
+            <a href="/" class="text-sm bg-gray-200 text-gray-700 px-5 py-2 rounded-xl hover:bg-gray-300 transition font-medium">
+                ← Trang chủ
+            </a>
+            <button type="submit"
+                    class="bg-gradient-to-r from-cyan-400 to-blue-400 text-gray-900 px-8 py-2 rounded-xl font-semibold shadow hover:scale-105 transition duration-200">
+                💾 Lưu Cài Đặt
+            </button>
+        </div>
+
+        <!-- Thông báo lưu thành công -->
+        <p th:if="${param.success}" class="text-green-600 text-sm text-center font-medium pt-2">✅ Cài đặt đã được lưu thành công!</p>
+    </form>
+</div>
+
+</body>
+</html>

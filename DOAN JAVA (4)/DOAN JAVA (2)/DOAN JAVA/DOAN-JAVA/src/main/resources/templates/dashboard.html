@@ -1,0 +1,166 @@
+<!-- dashboard.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Quản Lý Chi Tiêu</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background: url('/img/bg.jpg') center center / cover no-repeat fixed;
+        }
+        .container {
+            padding: 2rem;
+            backdrop-filter: blur(5px);
+            color: white;
+        }
+        .summary {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 2rem;
+        }
+        .summary-box {
+            background: rgba(0,0,0,0.5);
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            width: 30%;
+        }
+        .charts {
+            display: flex;
+            justify-content: space-around;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .chart-box {
+            background: rgba(0,0,0,0.4);
+            padding: 1rem;
+            border-radius: 10px;
+            flex: 1;
+            text-align: center;
+        }
+        .quick-add-form {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .quick-add-form input,
+        .quick-add-form select,
+        .quick-add-form button {
+            padding: 0.5rem;
+            border-radius: 5px;
+            border: none;
+        }
+        .quick-add-form button {
+            background-color: #3ae374;
+            color: #000;
+            font-weight: bold;
+        }
+        .action-bar {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        .action-button {
+            background-color: rgba(255,255,255,0.2);
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .tip-box {
+            margin-top: 2rem;
+            background-color: rgba(0,0,0,0.4);
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Xin chào, <span th:text="${#authentication.name}"></span> 👋</h2>
+
+    <div class="summary">
+        <div class="summary-box">
+            <h3>Tổng Thu</h3>
+            <p th:text="${income}">0</p>
+        </div>
+        <div class="summary-box">
+            <h3>Tổng Chi</h3>
+            <p th:text="${expense}">0</p>
+        </div>
+        <div class="summary-box">
+            <h3>Số Dư</h3>
+            <p th:text="${balance}">0</p>
+        </div>
+    </div>
+
+    <div class="charts">
+        <div class="chart-box">
+            <h4>Biểu đồ thu/chi</h4>
+            <canvas id="pieChart"></canvas>
+        </div>
+        <div class="chart-box">
+            <h4>Chi tiêu theo tháng</h4>
+            <canvas id="barChart"></canvas>
+        </div>
+    </div>
+
+    <form class="quick-add-form" th:action="@{/transactions/add}" method="post">
+        <input type="text" name="description" placeholder="Mô tả" required>
+        <input type="number" name="amount" placeholder="Số tiền" required>
+        <select name="type">
+            <option value="INCOME">Thu</option>
+            <option value="EXPENSE">Chi</option>
+        </select>
+        <input type="date" name="date" th:value="${#dates.format(#dates.createNow(), 'yyyy-MM-dd')}">
+        <button type="submit">Thêm</button>
+    </form>
+
+    <div class="action-bar">
+        <a href="/transactions" class="action-button">📋 Xem danh sách</a>
+        <a href="/transactions/export" class="action-button">⬇️ Xuất CSV</a>
+        <a href="/transactions/import" class="action-button">📂 Nhập CSV</a>
+    </div>
+
+    <div class="tip-box">
+        💡 Mẹo: Hãy kiểm tra lại chi tiêu mỗi tuần để kiểm soát tài chính hiệu quả hơn!
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script th:inline="javascript">
+    const pieCtx = document.getElementById('pieChart');
+    const barCtx = document.getElementById('barChart');
+
+    new Chart(pieCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Thu', 'Chi'],
+            datasets: [{
+                data: [/*[[${income}]]*/, /*[[${expense}]]*/],
+                backgroundColor: ['#4cd137', '#e84118']
+            }]
+        }
+    });
+
+    new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: /*[[${months}]]*/ ["Tháng 1", "Tháng 2", "Tháng 3"],
+            datasets: [{
+                label: 'Chi tiêu theo tháng',
+                data: /*[[${monthlyTotals}]]*/ [0, 0, 0],
+                backgroundColor: '#00a8ff'
+            }]
+        }
+    });
+</script>
+</body>
+</html>

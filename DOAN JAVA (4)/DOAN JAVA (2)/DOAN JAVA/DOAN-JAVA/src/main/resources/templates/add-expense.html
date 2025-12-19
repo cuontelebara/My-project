@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Thêm Giao Dịch</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-blue-50 min-h-screen flex items-center justify-center p-6">
+<div class="bg-white p-8 rounded shadow-md w-full max-w-md">
+  <h2 class="text-xl font-bold mb-6 text-center">Thêm Giao Dịch</h2>
+  <form method="post" th:action="@{/expenses/add}" th:object="${transaction}">
+    <input type="text" th:field="*{title}" placeholder="Tên giao dịch" required class="w-full mb-4 p-3 border rounded" />
+    <input type="number" th:field="*{amount}" placeholder="Số tiền" required class="w-full mb-4 p-3 border rounded" />
+    <select th:field="*{type}" class="w-full mb-4 p-3 border rounded" required>
+      <option value="" disabled selected>Chọn loại</option>
+      <option value="INCOME">Thu Nhập</option>
+      <option value="EXPENSE">Chi Tiêu</option>
+    </select>
+    <input type="date" th:field="*{date}" required class="w-full mb-6 p-3 border rounded" />
+    <button type="submit" class="w-full bg-blue-500 text-white font-bold py-2 rounded hover:bg-blue-600">Lưu</button>
+  </form>
+  <div class="text-center mt-4">
+    <a href="/expenses" class="text-blue-500 hover:underline">← Quay lại</a>
+  </div>
+</div>
+</body>
+</html>

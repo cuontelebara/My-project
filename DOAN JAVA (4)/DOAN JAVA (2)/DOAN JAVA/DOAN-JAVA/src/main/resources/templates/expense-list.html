@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh Sách Chi Tiêu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white">
+
+<!-- 🔝 Navbar hiện đại -->
+<nav class="bg-gray-800 px-6 py-4 shadow-md sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+        <div class="text-xl font-bold text-green-400">💸 Chi Tiêu Cá Nhân</div>
+        <div class="flex gap-4 text-sm font-semibold">
+            <a href="/" class="hover:text-green-300 transition">🏠 Trang chủ</a>
+            <a href="/expenses" class="hover:text-green-300 transition">📄 Danh sách</a>
+            <a href="/expenses/new" class="hover:text-green-300 transition">➕ Thêm giao dịch</a>
+        </div>
+    </div>
+</nav>
+
+<!-- 📋 Nội dung trang -->
+<div class="max-w-3xl mx-auto p-6">
+    <h1 class="text-3xl font-bold mb-6">📄 Danh Sách Chi Tiêu</h1>
+
+    <table class="w-full table-auto bg-white/10 rounded overflow-hidden text-left">
+        <thead class="bg-gray-700 text-white">
+        <tr>
+            <th class="px-4 py-2">Mô tả</th>
+            <th class="px-4 py-2">Số tiền</th>
+            <th class="px-4 py-2">Ngày</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="e : ${expenses}" class="border-b border-gray-600">
+            <td class="px-4 py-2" th:text="${e.description}">---</td>
+            <td class="px-4 py-2" th:text="${#numbers.formatDecimal(e.amount, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0</td>
+            <td class="px-4 py-2" th:text="${e.date}">2025-01-01</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
